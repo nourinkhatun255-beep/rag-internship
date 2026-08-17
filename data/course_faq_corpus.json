@@ -1,0 +1,30 @@
+[
+  {
+    "question": "What are the attendance requirements?",
+    "answer": "Students must attend at least 80 percent of scheduled classes to remain eligible for the final grade."
+  },
+  {
+    "question": "How is the course graded?",
+    "answer": "The final grade is based on assignments, quizzes, and a final exam. The exact weighting is provided in the syllabus and course outline."
+  },
+  {
+    "question": "When are assignments due?",
+    "answer": "Assignments are usually submitted on Sundays at 11:59 PM according to the weekly schedule. Please check the assignment guide for exact dates."
+  },
+  {
+    "question": "What are the examination rules?",
+    "answer": "Students must follow the university examination rules, including honesty, attendance during the exam, and no unauthorized materials unless explicitly permitted."
+  },
+  {
+    "question": "What topics are covered in this course?",
+    "answer": "The course covers core concepts in retrieval-augmented generation, prompt design, document processing, and evaluation of AI assistant behavior."
+  },
+  {
+    "question": "What should I do if I miss a class?",
+    "answer": "If you miss a class, review the lecture materials and any missed assignments, and contact the instructor if you need clarification on required work."
+  },
+  {
+    "question": "Can I ask questions outside the course scope?",
+    "answer": "The assistant should answer questions based only on official course documents and course policy. If information is not present, it should say it is not available in the course materials."
+  }
+]

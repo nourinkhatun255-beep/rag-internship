@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Course FAQ Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Course FAQ Assistant</h1>
+      <p class="subtitle">Ask a question about the course and get an answer from the official FAQ.</p>
+
+      <form id="faq-form">
+        <label for="question">Your question</label>
+        <textarea id="question" name="question" rows="4" placeholder="e.g. What are the attendance requirements?"></textarea>
+        <button type="submit">Ask</button>
+      </form>
+
+      <div id="result" class="result hidden">
+        <h2>Answer</h2>
+        <p id="answer-text"></p>
+      </div>
+    </div>
+
+    <script>
+      const form = document.getElementById('faq-form');
+      const questionInput = document.getElementById('question');
+      const resultBox = document.getElementById('result');
+      const answerText = document.getElementById('answer-text');
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const question = questionInput.value.trim();
+
+        if (!question) {
+          answerText.textContent = 'Please enter a question first.';
+          resultBox.classList.remove('hidden');
+          return;
+        }
+
+        resultBox.classList.remove('hidden');
+        answerText.textContent = 'Thinking...';
+
+        try {
+          const response = await fetch('/ask', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question }),
+          });
+
+          const data = await response.json();
+          answerText.textContent = data.answer || 'No answer returned.';
+        } catch (error) {
+          answerText.textContent = 'Something went wrong while fetching the answer.';
+        }
+      });
+    </script>
+  </body>
+</html>
