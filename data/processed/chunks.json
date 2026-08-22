@@ -1,0 +1,57 @@
+[
+  {
+    "question": "What are the attendance requirements?",
+    "answer": "Students must attend at least 80 percent of scheduled classes to remain eligible for the final grade.",
+    "source": "course FAQ"
+  },
+  {
+    "question": "How is the course graded?",
+    "answer": "The final grade is based on assignments, quizzes, and a final exam. The exact weighting is provided in the syllabus and course outline.",
+    "source": "course FAQ"
+  },
+  {
+    "question": "When are assignments due?",
+    "answer": "Assignments are usually submitted on Sundays at 11:59 PM according to the weekly schedule. Please check the assignment guide for exact dates.",
+    "source": "course FAQ"
+  },
+  {
+    "question": "What are the examination rules?",
+    "answer": "Students must follow the university examination rules, including honesty, attendance during the exam, and no unauthorized materials unless explicitly permitted.",
+    "source": "course FAQ"
+  },
+  {
+    "question": "What topics are covered in this course?",
+    "answer": "The course covers core concepts in retrieval-augmented generation, prompt design, document processing, and evaluation of AI assistant behavior.",
+    "source": "course FAQ"
+  },
+  {
+    "question": "What should I do if I miss a class?",
+    "answer": "If you miss a class, review the lecture materials and any missed assignments, and contact the instructor if you need clarification on required work.",
+    "source": "course FAQ"
+  },
+  {
+    "question": "Can I ask questions outside the course scope?",
+    "answer": "The assistant should answer questions based only on official course documents and course policy. If information is not present, it should say it is not available in the course materials.",
+    "source": "course FAQ"
+  },
+  {
+    "question": "project_notes",
+    "answer": "# Project Notes ## Project Name College Admission RAG Assistant ## Objective The objective of this project is to build a Retrieval-Augmented Generation (RAG) chatbot that helps students by answering admission-related questions using official college documents instead of relying only on the knowledge of a language model. ## Domain College Admission ## Target Users - Students applying for admission - Parents and guardians - Admission office staff ## Knowledge Sources - Admission Brochure - Fee",
+    "source": "project_notes.md (chunk 1)"
+  },
+  {
+    "question": "project_notes",
+    "answer": "ardians - Admission office staff ## Knowledge Sources - Admission Brochure - Fee Structure - Admission FAQ - Courses Offered - Contact Information ## Expected User Questions 1. What documents are required for admission? 2. What is the application deadline? 3. What courses are available? 4. What is the fee structure? 5. How can I contact the admission office? ## Technologies - Python - Retrieval-Augmented Generation (RAG) - Embeddings - Vector Database - Large Language Model (LLM) ## Future Work",
+    "source": "project_notes.md (chunk 2)"
+  },
+  {
+    "question": "project_notes",
+    "answer": "(RAG) - Embeddings - Vector Database - Large Language Model (LLM) ## Future Work - Read PDF documents using Python. - Extract text from documents. - Split text into chunks. - Generate embeddings. - Store embeddings in a vector database. - Retrieve relevant information based on user queries. - Generate accurate, grounded responses. ## Expected Outcome The chatbot should answer admission-related questions accurately by retrieving relevant information from official documents. If the requested",
+    "source": "project_notes.md (chunk 3)"
+  },
+  {
+    "question": "project_notes",
+    "answer": "ely by retrieving relevant information from official documents. If the requested information is not available in the documents, it should clearly inform the user instead of generating incorrect information.",
+    "source": "project_notes.md (chunk 4)"
+  }
+]

@@ -26,9 +26,22 @@ class CourseFAQAgent:
         corpus: Optional[List[Dict[str, str]]] = None,
         docs_dir: Optional[str] = None,
         model_name: str = "all-MiniLM-L6-v2",
+        chunk_size: int = 500,
+        chunk_overlap: int = 80,
+        output_dir: Optional[str] = None,
     ):
+        if chunk_size <= 0 or chunk_overlap < 0 or chunk_overlap >= chunk_size:
+            raise ValueError("chunk_overlap must be non-negative and smaller than chunk_size")
+
         self.model_name = model_name
-        self.corpus = self._normalize_corpus(corpus or self._load_default_corpus())
+        self.chunk_size = chunk_size
+        self.chunk_overlap = chunk_overlap
+        self.docs_dir = Path(docs_dir) if docs_dir else self._default_docs_dir()
+        self.output_dir = Path(output_dir) if output_dir else self._default_output_dir()
+        source_corpus = self._load_default_corpus() if corpus is None else corpus
+        self.corpus = self._normalize_corpus(source_corpus)
+        self.corpus.extend(self._load_document_chunks())
+        self._save_chunks()
         self.model = None
         self.embeddings = None
 
@@ -36,17 +49,32 @@ class CourseFAQAgent:
             try:
                 self.model = SentenceTransformer(self.model_name)
                 self.embeddings = self._encode_texts(
-                    [item["question"] for item in self.corpus]
+                    [self._search_text(item) for item in self.corpus]
                 )
+                self._save_embeddings()
             except Exception:
                 self.model = None
                 self.embeddings = None
 
-        self.docs_dir = Path(docs_dir) if docs_dir else self._default_docs_dir()
-
     def _default_docs_dir(self) -> Path:
         project_root = Path(__file__).resolve().parent.parent
         return project_root / "data"
+
+    def _default_output_dir(self) -> Path:
+        return self._default_docs_dir() / "processed"
+
+    def _save_chunks(self) -> None:
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+        chunks_path = self.output_dir / "chunks.json"
+        with chunks_path.open("w", encoding="utf-8") as handle:
+            json.dump(self.corpus, handle, indent=2, ensure_ascii=True)
+
+    def _save_embeddings(self) -> None:
+        if self.embeddings is None:
+            return
+        embeddings_path = self.output_dir / "embeddings.json"
+        with embeddings_path.open("w", encoding="utf-8") as handle:
+            json.dump(self.embeddings.tolist(), handle)
 
     def _load_default_corpus(self) -> List[Dict[str, str]]:
         project_root = Path(__file__).resolve().parent.parent
@@ -79,8 +107,67 @@ class CourseFAQAgent:
             question = str(item.get("question", "")).strip()
             answer = str(item.get("answer", "")).strip()
             if question and answer:
-                normalized.append({"question": question, "answer": answer})
+                normalized.append({
+                    "question": question,
+                    "answer": answer,
+                    "source": str(item.get("source", "course FAQ")),
+                })
         return normalized
+
+    def _load_document_chunks(self) -> List[Dict[str, str]]:
+        if not self.docs_dir.exists():
+            return []
+
+        chunks: List[Dict[str, str]] = []
+        for path in sorted(self.docs_dir.rglob("*")):
+            if not path.is_file() or path.name == "course_faq_corpus.json":
+                continue
+            if self.output_dir in path.parents:
+                continue
+            text = self._extract_text(path)
+            for number, chunk in enumerate(self._chunk_text(text), start=1):
+                chunks.append({
+                    "question": path.stem,
+                    "answer": chunk,
+                    "source": f"{path.name} (chunk {number})",
+                })
+        return chunks
+
+    def _extract_text(self, path: Path) -> str:
+        if path.suffix.lower() == ".pdf":
+            try:
+                from pypdf import PdfReader
+
+                return "\n".join(page.extract_text() or "" for page in PdfReader(path).pages)
+            except Exception:
+                return ""
+        if path.suffix.lower() in {".txt", ".md"}:
+            try:
+                return path.read_text(encoding="utf-8")
+            except OSError:
+                return ""
+        return ""
+
+    def _chunk_text(self, text: str) -> List[str]:
+        cleaned = re.sub(r"\s+", " ", text).strip()
+        if not cleaned:
+            return []
+        chunks = []
+        start = 0
+        while start < len(cleaned):
+            end = min(start + self.chunk_size, len(cleaned))
+            if end < len(cleaned):
+                boundary = cleaned.rfind(" ", start, end)
+                if boundary > start:
+                    end = boundary
+            chunks.append(cleaned[start:end].strip())
+            if end == len(cleaned):
+                break
+            start = end - self.chunk_overlap
+        return chunks
+
+    def _search_text(self, candidate: Dict[str, str]) -> str:
+        return f"{candidate['question']} {candidate['answer']}"
 
     def _encode_texts(self, texts: List[str]) -> Optional["np.ndarray"]:
         if not texts or self.model is None or np is None:
@@ -93,7 +180,7 @@ class CourseFAQAgent:
 
     def _keyword_score(self, question: str, candidate: Dict[str, str]) -> float:
         q_tokens = set(self._tokenize(question))
-        answer_tokens = set(self._tokenize(candidate["question"] + " " + candidate["answer"]))
+        answer_tokens = set(self._tokenize(self._search_text(candidate)))
         if not q_tokens or not answer_tokens:
             return 0.0
         overlap = len(q_tokens & answer_tokens)

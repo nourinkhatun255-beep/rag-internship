@@ -1,6 +1,22 @@
 from src.faq_agent import CourseFAQAgent
 
 
+def test_agent_chunks_and_retrieves_text_documents(tmp_path):
+    document = tmp_path / "admission-guide.txt"
+    document.write_text(
+        "Applicants must submit the original migration certificate "
+        "before enrollment. " * 8,
+        encoding="utf-8",
+    )
+
+    agent = CourseFAQAgent(corpus=[], docs_dir=str(tmp_path), chunk_size=100, chunk_overlap=20)
+    results = agent.retrieve("When is the migration certificate required?", top_k=1)
+
+    assert len(agent.corpus) > 1
+    assert "migration certificate" in results[0]["answer"].lower()
+    assert results[0]["source"].startswith("admission-guide.txt")
+
+
 def test_course_faq_agent_returns_course_answer():
     corpus = [
         {
